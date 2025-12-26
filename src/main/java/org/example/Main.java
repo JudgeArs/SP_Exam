@@ -61,15 +61,298 @@ class ShelterAnimal {
 
 
 public class Main {
-    public static void main(String[] args) {
-        //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-        // to see how IntelliJ IDEA suggests fixing it.
-        System.out.printf("Hello and welcome!");
+    private static ArrayList<ShelterAnimal> animals = new ArrayList<>();
+    private static Scanner scanner = new Scanner(System.in);
+    private static int nextId = 1;
 
-        for (int i = 1; i <= 5; i++) {
-            //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-            // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-            System.out.println("i = " + i);
+    public static void main(String[] args) {
+        System.out.println("=== Система учета животных в приюте ===");
+
+        // Добавим несколько тестовых животных
+        animals.add(new ShelterAnimal(nextId++, "Барсик", "Кошка", 2, "2024-01-15", "Здоров", true));
+        animals.add(new ShelterAnimal(nextId++, "Шарик", "Собака", 4, "2023-11-20", "Лечится", false));
+
+        boolean running = true;
+
+        while (running) {
+            displayMenu();
+            int choice = getIntInput("Выберите действие: ");
+
+            switch (choice) {
+                case 1:
+                    addAnimal();
+                    break;
+                case 2:
+                    viewAllAnimals();
+                    break;
+                case 3:
+                    editAnimal();
+                    break;
+                case 4:
+                    deleteAnimal();
+                    break;
+                case 5:
+                    searchAnimal();
+                    break;
+                case 6:
+                    viewStatistics();
+                    break;
+                case 0:
+                    running = false;
+                    System.out.println("Выход из программы...");
+                    break;
+                default:
+                    System.out.println("Неверный выбор. Попробуйте снова.");
+            }
         }
+        scanner.close();
+    }
+
+    // Меню программы
+    private static void displayMenu() {
+        System.out.println("\n========== МЕНЮ ==========");
+        System.out.println("1. Добавить новое животное");
+        System.out.println("2. Просмотреть всех животных");
+        System.out.println("3. Редактировать животное");
+        System.out.println("4. Удалить животное");
+        System.out.println("5. Найти животное");
+        System.out.println("6. Статистика приюта");
+        System.out.println("0. Выход");
+        System.out.println("==========================");
+    }
+    private static void addAnimal() {
+        System.out.println("\n--- Добавление нового животного ---");
+
+        System.out.print("Кличка: ");
+        String name = scanner.nextLine();
+
+        System.out.print("Вид (собака/кошка/др.): ");
+        String type = scanner.nextLine();
+
+        System.out.print("Возраст (лет): ");
+        int age = getIntInput("");
+
+        System.out.print("Дата поступления (ГГГГ-ММ-ДД): ");
+        String date = scanner.nextLine();
+
+        System.out.print("Состояние здоровья: ");
+        String health = scanner.nextLine();
+
+        System.out.print("Привит? (да/нет): ");
+        boolean vaccinated = scanner.nextLine().equalsIgnoreCase("да");
+
+        ShelterAnimal newAnimal = new ShelterAnimal(nextId++, name, type, age, date, health, vaccinated);
+        animals.add(newAnimal);
+
+        System.out.println("Животное успешно добавлено! ID: " + (nextId-1));
+    }
+
+    // 2. Просмотр всех животных
+    private static void viewAllAnimals() {
+        System.out.println("\n--- Список всех животных ---");
+
+        if (animals.isEmpty()) {
+            System.out.println("В приюте нет животных.");
+            return;
+        }
+
+        for (ShelterAnimal animal : animals) {
+            animal.displayInfo();
+        }
+        System.out.println("Всего животных: " + animals.size());
+    }
+
+    // 3. Редактирование животного
+    private static void editAnimal() {
+        if (animals.isEmpty()) {
+            System.out.println("В приюте нет животных для редактирования.");
+            return;
+        }
+
+        int id = getIntInput("Введите ID животного для редактирования: ");
+        ShelterAnimal animal = findAnimalById(id);
+
+        if (animal == null) {
+            System.out.println("Животное с ID " + id + " не найдено.");
+            return;
+        }
+
+        System.out.println("\nТекущая информация о животном:");
+        animal.displayInfo();
+
+        System.out.println("Что вы хотите изменить?");
+        System.out.println("1. Кличка");
+        System.out.println("2. Вид");
+        System.out.println("3. Возраст");
+        System.out.println("4. Дата поступления");
+        System.out.println("5. Состояние здоровья");
+        System.out.println("6. Статус прививки");
+        System.out.println("0. Отмена");
+
+        int choice = getIntInput("Выберите поле: ");
+
+        switch (choice) {
+            case 1:
+                System.out.print("Новая кличка: ");
+                animal.setName(scanner.nextLine());
+                break;
+            case 2:
+                System.out.print("Новый вид: ");
+                animal.setType(scanner.nextLine());
+                break;
+            case 3:
+                System.out.print("Новый возраст: ");
+                animal.setAge(getIntInput(""));
+                break;
+            case 4:
+                System.out.print("Новая дата поступления: ");
+                animal.setArrivalDate(scanner.nextLine());
+                break;
+            case 5:
+                System.out.print("Новое состояние здоровья: ");
+                animal.setHealthStatus(scanner.nextLine());
+                break;
+            case 6:
+                System.out.print("Привит? (да/нет): ");
+                animal.setVaccinated(scanner.nextLine().equalsIgnoreCase("да"));
+                break;
+            case 0:
+                System.out.println("Редактирование отменено.");
+                return;
+            default:
+                System.out.println("Неверный выбор.");
+                return;
+        }
+
+        System.out.println("Информация успешно обновлена!");
+    }
+
+    // 4. Удаление животного
+    private static void deleteAnimal() {
+        if (animals.isEmpty()) {
+            System.out.println("В приюте нет животных для удаления.");
+            return;
+        }
+
+        int id = getIntInput("Введите ID животного для удаления: ");
+
+        for (int i = 0; i < animals.size(); i++) {
+            if (animals.get(i).getId() == id) {
+                animals.remove(i);
+                System.out.println("Животное с ID " + id + " удалено.");
+                return;
+            }
+        }
+
+        System.out.println("Животное с ID " + id + " не найдено.");
+    }
+
+    // 5. Поиск животного
+    private static void searchAnimal() {
+        System.out.println("\n--- Поиск животного ---");
+        System.out.println("1. Поиск по кличке");
+        System.out.println("2. Поиск по виду");
+        System.out.println("3. Поиск по ID");
+
+        int choice = getIntInput("Выберите тип поиска: ");
+        scanner.nextLine(); // очистка буфера
+
+        boolean found = false;
+
+        switch (choice) {
+            case 1:
+                System.out.print("Введите кличку: ");
+                String name = scanner.nextLine();
+                System.out.println("\nРезультаты поиска:");
+                for (ShelterAnimal animal : animals) {
+                    if (animal.getName().toLowerCase().contains(name.toLowerCase())) {
+                        animal.displayInfo();
+                        found = true;
+                    }
+                }
+                break;
+
+            case 2:
+                System.out.print("Введите вид: ");
+                String type = scanner.nextLine();
+                System.out.println("\nРезультаты поиска:");
+                for (ShelterAnimal animal : animals) {
+                    if (animal.getType().equalsIgnoreCase(type)) {
+                        animal.displayInfo();
+                        found = true;
+                    }
+                }
+                break;
+
+            case 3:
+                int id = getIntInput("Введите ID: ");
+                ShelterAnimal animal = findAnimalById(id);
+                if (animal != null) {
+                    animal.displayInfo();
+                    found = true;
+                }
+                break;
+
+            default:
+                System.out.println("Неверный выбор.");
+                return;
+        }
+
+        if (!found) {
+            System.out.println("Животные не найдены.");
+        }
+    }
+
+    // 6. Просмотр статистики
+    private static void viewStatistics() {
+        System.out.println("\n--- Статистика приюта ---");
+
+        if (animals.isEmpty()) {
+            System.out.println("В приюте нет животных.");
+            return;
+        }
+
+        System.out.println("Всего животных: " + animals.size());
+
+        // Подсчет по видам
+        int dogs = 0, cats = 0, others = 0;
+        int vaccinated = 0;
+
+        for (ShelterAnimal animal : animals) {
+            if (animal.getType().equalsIgnoreCase("собака")) dogs++;
+            else if (animal.getType().equalsIgnoreCase("кошка")) cats++;
+            else others++;
+
+            if (animal.isVaccinated()) vaccinated++;
+        }
+
+        System.out.println("\nРаспределение по видам:");
+        System.out.println("- Собаки: " + dogs);
+        System.out.println("- Кошки: " + cats);
+        System.out.println("- Другие: " + others);
+
+        System.out.println("\nПривитых животных: " + vaccinated + " (" +
+                (animals.size() > 0 ? (vaccinated * 100 / animals.size()) : 0) + "%)");
+    }
+
+    // Вспомогательные методы
+    private static ShelterAnimal findAnimalById(int id) {
+        for (ShelterAnimal animal : animals) {
+            if (animal.getId() == id) {
+                return animal;
+            }
+        }
+        return null;
+    }
+
+    private static int getIntInput(String prompt) {
+        System.out.print(prompt);
+        while (!scanner.hasNextInt()) {
+            System.out.print("Пожалуйста, введите число: ");
+            scanner.next();
+        }
+        int result = scanner.nextInt();
+        scanner.nextLine(); // очистка буфера
+        return result;
     }
 }
