@@ -1,4 +1,4 @@
-//Разработать класс для хранение данных о животном в питомнике для бездомных животных (ShelterAnimal)
+//Разработать класс для хранения данных о животном в питомнике для бездомных животных (ShelterAnimal)
 //Используя созданный класс, смоделировать работу приложения для хранения данных о животном в питомнике для бездомных животных.
 
 package org.example;
@@ -14,7 +14,7 @@ import java.util.Scanner;
 class ShelterAnimal {
     private int id;
     private String name;
-    private String type; // вид: собака, кошка и т.д.
+    private String type;
     private int age;
     private String arrivalDate;
     private String healthStatus;
@@ -314,7 +314,6 @@ public class Main {
 
         System.out.println("Всего животных: " + animals.size());
 
-        // Подсчет по видам
         int dogs = 0, cats = 0, others = 0;
         int vaccinated = 0;
 
@@ -352,7 +351,7 @@ public class Main {
             scanner.next();
         }
         int result = scanner.nextInt();
-        scanner.nextLine(); // очистка буфера
+        scanner.nextLine();
         return result;
     }
 }
